@@ -1,0 +1,66 @@
+---
+import { localePath } from '../../lib/i18n'
+import type { Locale } from '../../lib/i18n'
+import { copy } from '../../data/ui'
+import { education, experience } from '../../data/profile'
+import Icon from '../Icon.astro'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const t = copy[locale]
+---
+
+<div class="page-shell shell resume-page">
+  <header class="resume-head">
+    <div>
+      <p class="eyebrow"><span class="section-number">03</span> {t.resume.eyebrow}</p>
+      <h1>{t.resume.h1a} <em>{t.resume.h1b}</em></h1>
+      <p>{t.resume.subtitle}</p>
+    </div>
+  </header>
+
+  <section class="resume-block">
+    <p class="eyebrow">{t.resume.expLabel}</p>
+    <div class="resume-list">
+      {
+        experience.map((job) => (
+          <article class="resume-row">
+            <time>{job.period[locale]}</time>
+            <div>
+              <h2>{job.role[locale]}</h2>
+              <b>{job.organization[locale]}</b>
+              <p>{job.description[locale]}</p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="resume-block education-block">
+    <p class="eyebrow">{t.resume.eduLabel}</p>
+    <div class="resume-list">
+      {
+        education.map((item) => (
+          <article class="resume-row">
+            <time>{item.period[locale]}</time>
+            <div>
+              <h2>{item.degree[locale]}</h2>
+              <b>{item.institution}</b>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <p class="resume-footnote">{t.resume.certs}</p>
+  <p class="resume-footnote">{t.resume.languages}</p>
+
+  <a class="text-link resume-contact-link" href={localePath(locale, '/contact/')}>
+    {t.resume.contactLink} <Icon name="arrow-up-right" size={16} />
+  </a>
+</div>

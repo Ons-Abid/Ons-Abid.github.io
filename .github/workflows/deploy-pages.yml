@@ -8,6 +8,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: site
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,11 +28,17 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: site/package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
+      - name: Type-check (enforces FR/EN copy parity)
+        run: npm run check
+
       - name: Build static site
+        env:
+          SITE_URL: https://ons-abid.github.io
         run: npm run build
 
       - name: Configure GitHub Pages
@@ -33,7 +47,7 @@ jobs:
       - name: Upload static site
         uses: actions/upload-pages-artifact@v4
         with:
-          path: ./out
+          path: ./site/dist
 
   deploy:
     needs: build

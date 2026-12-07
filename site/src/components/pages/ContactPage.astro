@@ -1,0 +1,62 @@
+---
+import type { Locale } from '../../lib/i18n'
+import { copy } from '../../data/ui'
+import Icon from '../Icon.astro'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const t = copy[locale]
+
+const subject = locale === 'fr' ? 'Prise%20de%20contact%20professionnelle' : 'Professional%20enquiry'
+---
+
+<div class="page-shell shell contact-page">
+  <header class="page-intro contact-intro">
+    <p class="eyebrow"><span class="status-dot"></span> {t.contact.eyebrow}</p>
+    <h1>{t.contact.h1a} <em>{t.contact.h1b}</em></h1>
+    <p>{t.contact.lede}</p>
+  </header>
+
+  <div class="contact-layout">
+    <div class="contact-primary">
+      <span class="micro-label">{t.contact.emailMe}</span>
+      <a class="contact-email" href="mailto:abidons61@gmail.com">
+        abidons61@gmail.com <Icon name="arrow-up-right" size={24} />
+      </a>
+      <p>{t.contact.reply}</p>
+      <a class="button button-primary" href={`mailto:abidons61@gmail.com?subject=${subject}`}>
+        <Icon name="mail" size={16} /> {t.contact.sendEmail}
+      </a>
+    </div>
+
+    <div class="contact-details">
+      <div class="contact-detail">
+        <span class="contact-icon"><Icon name="map-pin" size={18} /></span>
+        <div><small>{t.contact.location}</small><b>{t.contact.place}</b></div>
+      </div>
+      <a class="contact-detail" href="tel:+21623833680">
+        <span class="contact-icon"><Icon name="phone" size={18} /></span>
+        <div><small>{t.contact.phone}</small><b>+216 23 833 680</b></div>
+        <Icon name="arrow-up-right" size={15} />
+      </a>
+      <a
+        class="contact-detail"
+        href="https://www.linkedin.com/in/ons-abid/"
+        target="_blank"
+        rel="noreferrer"
+      >
+        <span class="contact-icon contact-brand">in</span>
+        <div><small>LINKEDIN</small><b>ons-abid</b></div>
+        <Icon name="arrow-up-right" size={15} />
+      </a>
+      <a class="contact-detail" href="https://github.com/Ons-Abid" target="_blank" rel="noreferrer">
+        <span class="contact-icon contact-brand">GH</span>
+        <div><small>GITHUB</small><b>Ons-Abid</b></div>
+        <Icon name="arrow-up-right" size={15} />
+      </a>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,104 @@
+---
+import { Image } from 'astro:assets'
+import { localePath } from '../lib/i18n'
+import type { Locale } from '../lib/i18n'
+import { copy } from '../data/ui'
+import Icon from './Icon.astro'
+import LanguageThemeControls from './LanguageThemeControls.astro'
+import portrait from '../assets/ons-abid.jpg'
+
+interface Props {
+  locale: Locale
+  basePath: string
+}
+
+const { locale, basePath } = Astro.props
+const t = copy[locale]
+
+const links = [
+  { base: '/projects/', label: t.nav.projects },
+  { base: '/about/', label: t.nav.about },
+  { base: '/resume/', label: t.nav.resume },
+]
+
+const isCurrent = (base: string) => basePath === base || basePath.startsWith(base)
+---
+
+<header class="site-header" id="top">
+  <div class="shell header-inner">
+    <a class="brand" href={localePath(locale, '/')} aria-label={t.nav.homeAria} data-close-menu>
+      <Image class="brand-photo" src={portrait} alt="" width={40} height={40} densities={[1, 2]} loading="eager" />
+      <span class="brand-name">ONS ABID<span class="brand-period">.</span></span>
+    </a>
+
+    <nav id="primary-navigation" class="main-nav" aria-label={t.nav.primary}>
+      {
+        links.map((link) => (
+          <a
+            class="nav-link"
+            href={localePath(locale, link.base)}
+            aria-current={isCurrent(link.base) ? 'page' : undefined}
+            data-close-menu
+          >
+            {link.label}
+          </a>
+        ))
+      }
+      <a class="nav-contact" href={localePath(locale, '/contact/')} data-close-menu>
+        {t.nav.contact} <Icon name="arrow-up-right" size={15} />
+      </a>
+    </nav>
+
+    <LanguageThemeControls locale={locale} basePath={basePath} />
+
+    <button
+      id="menu-toggle"
+      class="menu-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="primary-navigation"
+      aria-label={t.nav.openMenu}
+      data-open-label={t.nav.openMenu}
+      data-close-label={t.nav.closeMenu}
+    >
+      <span data-icon="open"><Icon name="menu" size={21} /></span>
+      <span data-icon="close" hidden><Icon name="x" size={21} /></span>
+    </button>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById('menu-toggle')
+  const nav = document.getElementById('primary-navigation')
+
+  if (toggle && nav) {
+    const openIcon = toggle.querySelector<HTMLElement>('[data-icon="open"]')
+    const closeIcon = toggle.querySelector<HTMLElement>('[data-icon="close"]')
+
+    const setOpen = (open: boolean) => {
+      nav.classList.toggle('is-open', open)
+      toggle.setAttribute('aria-expanded', String(open))
+      toggle.setAttribute(
+        'aria-label',
+        (open ? toggle.dataset.closeLabel : toggle.dataset.openLabel) ?? ''
+      )
+      if (openIcon) openIcon.hidden = open
+      if (closeIcon) closeIcon.hidden = !open
+    }
+
+    toggle.addEventListener('click', () => {
+      setOpen(!nav.classList.contains('is-open'))
+    })
+
+    document.querySelectorAll('[data-close-menu]').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false))
+    })
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && nav.classList.contains('is-open')) {
+        setOpen(false)
+        toggle.focus()
+      }
+    })
+  }
+</script>

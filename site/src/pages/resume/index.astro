@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import ResumePage from '../../components/pages/ResumePage.astro'
+import { copy } from '../../data/ui'
+
+const locale = 'en' as const
+const t = copy[locale]
+
+const breadcrumbs = [
+  { name: t.nav.home, path: '/' },
+  { name: t.resume.title, path: '/resume/' },
+]
+---
+
+<BaseLayout
+  locale={locale}
+  basePath="/resume/"
+  title={t.resume.title}
+  description={t.resume.description}
+  breadcrumbs={breadcrumbs}
+>
+  <ResumePage locale={locale} />
+</BaseLayout>

@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+import AboutPage from '../../../components/pages/AboutPage.astro'
+import { copy } from '../../../data/ui'
+
+const locale = 'fr' as const
+const t = copy[locale]
+
+const breadcrumbs = [
+  { name: t.nav.home, path: '/' },
+  { name: t.about.title, path: '/about/' },
+]
+---
+
+<BaseLayout
+  locale={locale}
+  basePath="/about/"
+  title={t.about.title}
+  description={t.about.description}
+  breadcrumbs={breadcrumbs}
+>
+  <AboutPage locale={locale} />
+</BaseLayout>

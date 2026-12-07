@@ -1,0 +1,139 @@
+---
+import { alternates, localeUrl, HTML_LANG, OG_LOCALE, DEFAULT_LOCALE } from '../lib/i18n'
+import type { Locale } from '../lib/i18n'
+import { copy } from '../data/ui'
+import SiteHeader from '../components/SiteHeader.astro'
+import SiteFooter from '../components/SiteFooter.astro'
+import BackToTop from '../components/BackToTop.astro'
+import '../styles/global.css'
+
+interface Crumb {
+  name: string
+  path: string
+}
+
+interface Props {
+  locale: Locale
+  /** Chemin canonique sans préfixe de locale : '/', '/projects/', '/projects/edge-ai/' */
+  basePath: string
+  title: string
+  description: string
+  ogImage?: string
+  noindex?: boolean
+  breadcrumbs?: Crumb[]
+}
+
+const {
+  locale,
+  basePath,
+  title,
+  description,
+  ogImage,
+  noindex = false,
+  breadcrumbs = [],
+} = Astro.props
+
+const t = copy[locale]
+const site = Astro.site!
+
+const canonical = localeUrl(locale, basePath, site)
+const alts = alternates(basePath, site)
+const xDefault = localeUrl(DEFAULT_LOCALE, basePath, site)
+
+// Un titre composé au même endroit pour toutes les pages : jamais de dérive.
+const fullTitle = basePath === '/' ? `${t.brand}` : `${title} | ${t.brand}`
+const ogImageUrl = new URL(ogImage ?? '/ons-abid.jpg', site).toString()
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Ons Abid',
+  url: localeUrl(DEFAULT_LOCALE, '/', site),
+  image: new URL('/ons-abid.jpg', site).toString(),
+  jobTitle: locale === 'fr' ? 'Ingénieure Full Stack & IA' : 'Full-Stack & AI Engineer',
+  email: 'mailto:abidons61@gmail.com',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Sfax',
+    addressCountry: 'TN',
+  },
+  knowsLanguage: ['ar', 'fr', 'en'],
+  sameAs: ['https://github.com/Ons-Abid', 'https://www.linkedin.com/in/ons-abid/'],
+}
+
+const breadcrumbLd =
+  breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((crumb, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: crumb.name,
+          item: localeUrl(locale, crumb.path, site),
+        })),
+      }
+    : null
+---
+
+<!doctype html>
+<html lang={HTML_LANG[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    {/* hreflang réciproque + x-default : chaque langue déclare l'autre */}
+    {alts.map((alt) => <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />)}
+    <link rel="alternate" hreflang="x-default" href={xDefault} />
+
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {!noindex && <meta name="robots" content="index, follow, max-image-preview:large" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t.brand} />
+    <meta property="og:locale" content={OG_LOCALE[locale]} />
+    {alts
+      .filter((alt) => alt.locale !== locale)
+      .map((alt) => <meta property="og:locale:alternate" content={OG_LOCALE[alt.locale]} />)}
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    {breadcrumbLd && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />}
+
+    {/* Thème appliqué avant le premier rendu : aucun flash de couleur. */}
+    <script is:inline>
+      ;(function () {
+        try {
+          var t = localStorage.getItem('ons-portfolio-theme') === 'dark' ? 'dark' : 'light'
+          document.documentElement.dataset.theme = t
+          document.documentElement.style.colorScheme = t
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light'
+        }
+      })()
+    </script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main-content">{t.nav.skip}</a>
+    <SiteHeader locale={locale} basePath={basePath} />
+    <main id="main-content">
+      <slot />
+    </main>
+    <SiteFooter locale={locale} />
+    <BackToTop locale={locale} />
+  </body>
+</html>

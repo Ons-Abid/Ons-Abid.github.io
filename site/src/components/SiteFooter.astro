@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets'
+import { localePath } from '../lib/i18n'
+import type { Locale } from '../lib/i18n'
+import { copy } from '../data/ui'
+import Icon from './Icon.astro'
+import portrait from '../assets/ons-abid.jpg'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const t = copy[locale]
+const year = new Date().getFullYear()
+
+const explore = [
+  { base: '/projects/', label: t.nav.projects },
+  { base: '/about/', label: t.nav.about },
+  { base: '/resume/', label: t.nav.resume },
+  { base: '/contact/', label: t.nav.contact },
+]
+
+const teaser = locale === 'fr' ? 'Une idée à construire ?' : 'Something to build together?'
+const teaserCta = locale === 'fr' ? 'Écrivez-moi' : 'Get in touch'
+const madeWith = locale === 'fr' ? 'Conçu avec soin · Astro' : 'Made with care · Astro'
+const explore_label = locale === 'fr' ? 'EXPLORER' : 'EXPLORE'
+const online_label = locale === 'fr' ? 'EN LIGNE' : 'ONLINE'
+---
+
+<footer class="site-footer">
+  <div class="shell footer-top">
+    <div class="footer-brand-block">
+      <a class="brand footer-brand" href={localePath(locale, '/')}>
+        <Image class="brand-photo" src={portrait} alt="" width={36} height={36} densities={[1, 2]} loading="lazy" />
+        <span class="brand-name">ONS ABID<span class="brand-period">.</span></span>
+      </a>
+      <p>{t.home.role}<br />{t.home.place}</p>
+    </div>
+
+    <div class="footer-links">
+      <span class="micro-label">{explore_label}</span>
+      {explore.map((link) => <a href={localePath(locale, link.base)}>{link.label}</a>)}
+    </div>
+
+    <div class="footer-links">
+      <span class="micro-label">{online_label}</span>
+      <a href="https://github.com/Ons-Abid" target="_blank" rel="noreferrer">
+        GitHub <Icon name="arrow-up-right" size={14} />
+      </a>
+      <a href="https://www.linkedin.com/in/ons-abid/" target="_blank" rel="noreferrer">
+        LinkedIn <Icon name="arrow-up-right" size={14} />
+      </a>
+      <a href="mailto:abidons61@gmail.com">
+        E-mail <Icon name="arrow-up-right" size={14} />
+      </a>
+    </div>
+
+    <a class="footer-contact" href="mailto:abidons61@gmail.com" aria-label={teaserCta}>
+      <span>{teaser}</span>
+      <b>{teaserCta} <Icon name="arrow-up-right" size={17} /></b>
+    </a>
+  </div>
+
+  <div class="shell footer-bottom">
+    <span>© {year} Ons Abid</span>
+    <span>{madeWith}</span>
+    <a href="#top">{t.prefs.backToTop} ↑</a>
+  </div>
+</footer>

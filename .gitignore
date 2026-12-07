@@ -1,6 +1,6 @@
 node_modules/
-.next/
-out/
+dist/
+.astro/
 build/
 coverage/
 .env*
@@ -8,7 +8,5 @@ coverage/
 *.log
 .DS_Store
 Thumbs.db
-/assets/
-/index.html
 /AGENTS.md
 /CLAUDE.md

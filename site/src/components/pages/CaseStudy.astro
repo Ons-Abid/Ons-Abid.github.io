@@ -1,0 +1,102 @@
+---
+import { localePath } from '../../lib/i18n'
+import type { Locale } from '../../lib/i18n'
+import { copy } from '../../data/ui'
+import type { Project } from '../../data/projects'
+import { localizeProject } from '../../data/project-english'
+import ProjectArt from '../ProjectArt.astro'
+import Icon from '../Icon.astro'
+
+interface Props {
+  project: Project
+  locale: Locale
+}
+
+const { project, locale } = Astro.props
+const c = localizeProject(project, locale)
+const t = copy[locale]
+---
+
+<article class="case-study shell">
+  <a class="back-link" href={localePath(locale, '/projects/')}>
+    <Icon name="arrow-left" size={16} /> {t.study.allProjects}
+  </a>
+
+  <header class="case-heading">
+    <p class="eyebrow"><span class="section-number">{project.number}</span> {c.category.toUpperCase()}</p>
+    <h1>{c.title}</h1>
+    <p class="case-summary">{c.summary}</p>
+    <div class="case-context">
+      <span>{c.organization}</span><i></i> <span>{c.period}</span>
+    </div>
+  </header>
+
+  <div class="case-visual"><ProjectArt variant={project.visual} full /></div>
+
+  <div class="case-body">
+    <aside class="case-sidebar">
+      <span class="micro-label">{t.study.tools}</span>
+      <div class="case-tags">{project.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
+      <a class="text-link" href={localePath(locale, '/contact/')}>
+        {t.study.discuss} <Icon name="arrow-up-right" size={16} />
+      </a>
+    </aside>
+
+    <div class="case-main">
+      <section class="case-section">
+        <p class="eyebrow">{t.study.context}</p>
+        <p>{c.context}</p>
+      </section>
+
+      <section class="case-section">
+        <p class="eyebrow">{t.study.challenge}</p>
+        <p>{c.challenge}</p>
+      </section>
+
+      <section class="case-section">
+        <p class="eyebrow">{t.study.approach}</p>
+        <ol class="approach-list">
+          {
+            c.approach.map((step, index) => (
+              <li>
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                <p>{step}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      {
+        c.metrics.length > 0 && (
+          <section class="case-section">
+            <p class="eyebrow">{t.study.results}</p>
+            <div class="case-metrics">
+              {c.metrics.map((metric) => (
+                <div class="case-metric">
+                  <b>{metric.value}</b>
+                  <span>{metric.label}</span>
+                  <small>{metric.note}</small>
+                </div>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      <section class="case-section">
+        <p class="eyebrow">{t.study.outcomes}</p>
+        <ul class="outcome-list">
+          {c.outcomes.map((outcome) => <li>{outcome}</li>)}
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <div class="case-next">
+    <span class="micro-label">{t.study.keepExploring}</span>
+    <a href={localePath(locale, '/projects/')}>
+      {t.study.exploreMore} <Icon name="arrow-up-right" size={18} />
+    </a>
+  </div>
+</article>

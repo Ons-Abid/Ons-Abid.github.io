@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { localePath } from '../lib/i18n'
+import { copy } from '../data/ui'
+import Icon from '../components/Icon.astro'
+
+const locale = 'en' as const
+const t = copy[locale]
+---
+
+<BaseLayout
+  locale={locale}
+  basePath="/404/"
+  title="Page not found"
+  description="This page does not exist."
+  noindex
+>
+  <div class="page-shell shell">
+    <header class="page-intro">
+      <p class="eyebrow"><span class="section-number">404</span> NOT FOUND</p>
+      <h1>This page <em>does not exist.</em></h1>
+      <p>The link may be outdated, or the address mistyped.</p>
+    </header>
+    <a class="button button-primary" href={localePath(locale, '/')}>
+      {t.nav.home} <Icon name="arrow-right" size={17} />
+    </a>
+  </div>
+</BaseLayout>
