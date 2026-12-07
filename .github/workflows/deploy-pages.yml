@@ -3,13 +3,17 @@ name: Deploy portfolio to GitHub Pages
 on:
   push:
     branches: [main]
+  # Valide chaque pull request sans publier : une regression de build est
+  # visible avant le merge, pas une fois le site en ligne casse.
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 defaults:
@@ -41,16 +45,22 @@ jobs:
           SITE_URL: https://ons-abid.github.io
         run: npm run build
 
+      # Etapes propres a Pages : elles demandent des permissions qu'une pull
+      # request n'a pas, et n'ont de sens que pour une publication.
       - name: Configure GitHub Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
 
       - name: Upload static site
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
         with:
           path: ./site/dist
 
   deploy:
     needs: build
+    # Ne publie jamais depuis une pull request.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       pages: write
