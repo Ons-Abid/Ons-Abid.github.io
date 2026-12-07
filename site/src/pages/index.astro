@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import HomePage from '../components/pages/HomePage.astro'
+import { copy } from '../data/ui'
+
+const locale = 'en' as const
+const t = copy[locale]
+---
+
+<BaseLayout
+  locale={locale}
+  basePath="/"
+  title={t.home.title}
+  description={t.home.description}
+>
+  <HomePage locale={locale} />
+</BaseLayout>

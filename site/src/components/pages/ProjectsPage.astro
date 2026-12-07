@@ -1,0 +1,27 @@
+---
+import type { Locale } from '../../lib/i18n'
+import { copy } from '../../data/ui'
+import { projects } from '../../data/projects'
+import ProjectCard from '../ProjectCard.astro'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const t = copy[locale]
+---
+
+<div class="page-shell shell">
+  <header class="page-intro">
+    <p class="eyebrow"><span class="section-number">01</span> {t.projects.eyebrow}</p>
+    <h1>{t.projects.h1a} <em>{t.projects.h1b}</em></h1>
+    <p>{t.projects.lede}</p>
+  </header>
+
+  <div class="project-grid listing-grid">
+    {projects.map((project, index) => <ProjectCard project={project} index={index + 1} locale={locale} />)}
+  </div>
+
+  <p class="editorial-note">{t.projects.note}</p>
+</div>

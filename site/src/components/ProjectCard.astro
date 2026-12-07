@@ -1,0 +1,45 @@
+---
+import { localePath } from '../lib/i18n'
+import type { Locale } from '../lib/i18n'
+import { copy } from '../data/ui'
+import type { Project } from '../data/projects'
+import { localizeProject } from '../data/project-english'
+import ProjectArt from './ProjectArt.astro'
+import Icon from './Icon.astro'
+
+interface Props {
+  project: Project
+  index: number
+  locale: Locale
+}
+
+const { project, index, locale } = Astro.props
+const content = localizeProject(project, locale)
+const t = copy[locale]
+---
+
+<article class="project-card">
+  <a
+    class="project-card-link"
+    href={localePath(locale, `/projects/${project.slug}/`)}
+    aria-label={`${t.projects.readCase} : ${content.title}`}
+  >
+    <div class="project-card-art">
+      <ProjectArt variant={project.visual} />
+      <span class="project-index">{String(index).padStart(2, '0')}</span>
+    </div>
+    <div class="project-card-meta">
+      <span>{content.category}</span><span>{content.period}</span>
+    </div>
+    <div class="project-card-title">
+      <div>
+        <h3>{content.shortTitle}</h3>
+        <p>{content.summary}</p>
+      </div>
+      <span class="round-arrow"><Icon name="arrow-up-right" size={18} /></span>
+    </div>
+  </a>
+  <div class="tag-row">
+    {project.tags.slice(0, 4).map((tag) => <span class="tag">{tag}</span>)}
+  </div>
+</article>

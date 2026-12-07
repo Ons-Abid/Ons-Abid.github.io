@@ -1,0 +1,56 @@
+---
+import type { Locale } from '../lib/i18n'
+import { copy } from '../data/ui'
+import Icon from './Icon.astro'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const label = copy[locale].prefs.backToTop
+---
+
+<button
+  id="back-to-top"
+  type="button"
+  class="back-to-top"
+  aria-label={label}
+  aria-hidden="true"
+  title={label}
+  tabindex="-1"
+>
+  <Icon name="arrow-up" size={20} strokeWidth={2.25} />
+</button>
+
+<script>
+  const VISIBILITY_THRESHOLD = 420
+  const button = document.getElementById('back-to-top')
+
+  if (button) {
+    let queued = false
+
+    const apply = () => {
+      queued = false
+      const visible = window.scrollY > VISIBILITY_THRESHOLD
+      button.classList.toggle('is-visible', visible)
+      button.setAttribute('aria-hidden', String(!visible))
+      button.tabIndex = visible ? 0 : -1
+    }
+
+    const onScroll = () => {
+      if (!queued) {
+        queued = true
+        requestAnimationFrame(apply)
+      }
+    }
+
+    apply()
+    window.addEventListener('scroll', onScroll, { passive: true })
+
+    button.addEventListener('click', () => {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
+    })
+  }
+</script>

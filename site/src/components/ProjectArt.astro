@@ -1,0 +1,128 @@
+---
+import { Image } from 'astro:assets'
+import type { ProjectVisual } from '../data/projects'
+import building from '../assets/digital-twin-building.webp'
+
+interface Props {
+  variant: ProjectVisual
+  /** Vrai sur la page d'une étude de cas, où l'illustration est pleine largeur. */
+  full?: boolean
+}
+
+const { variant, full = false } = Astro.props
+
+const sizes = full
+  ? '(max-width: 760px) 100vw, 900px'
+  : '(max-width: 680px) 100vw, (max-width: 1100px) 50vw, 33vw'
+---
+
+{
+  variant === 'building' && (
+    <div class="project-art art-building" aria-hidden="true">
+      <Image
+        class="digital-twin-image"
+        src={building}
+        alt=""
+        widths={[400, 700, 1000]}
+        sizes={sizes}
+        loading={full ? 'eager' : 'lazy'}
+      />
+    </div>
+  )
+}
+
+{
+  variant === 'edge' && (
+    <div class="project-art art-edge" aria-hidden="true">
+      <div class="art-topline">
+        <span>EDGE PIPELINE / 02</span>
+        <span>IOT ANALYSIS</span>
+      </div>
+      <div class="edge-flow">
+        <div class="edge-source">
+          <b>MQTT</b>
+          <span>sensor stream</span>
+        </div>
+        <div class="edge-line"><i /><i /><i /></div>
+        <div class="edge-model">
+          <span>DETECT</span>
+          <span>CLASSIFY</span>
+          <span>ANALYZE</span>
+        </div>
+        <div class="edge-line"><i /><i /><i /></div>
+        <div class="edge-output">
+          <b>RCA</b>
+          <span>CAUSE ANALYSIS</span>
+        </div>
+      </div>
+      <div class="edge-wave">
+        {Array.from({ length: 21 }).map(() => <i />)}
+      </div>
+      <div class="art-bottomline">
+        <span>INFERENCE FLOW</span>
+        <span>3 STAGES <b>↗</b></span>
+      </div>
+    </div>
+  )
+}
+
+{
+  variant === 'plate' && (
+    <div class="project-art art-plate" aria-hidden="true">
+      <div class="art-topline">
+        <span>VISION SYSTEM / 03</span>
+        <span>FRAME 0018</span>
+      </div>
+      <div class="camera-frame">
+        <div class="road-horizon" />
+        <div class="car-shape">
+          <div class="car-window" />
+          <div class="plate-box">
+            <span>TN</span>
+            <b>*** 2487</b>
+          </div>
+        </div>
+        <div class="scan-corner corner-tl" />
+        <div class="scan-corner corner-tr" />
+        <div class="scan-corner corner-bl" />
+        <div class="scan-corner corner-br" />
+        <div class="scan-label">PLATE DETECTED · 89%</div>
+      </div>
+      <div class="art-bottomline">
+        <span>YOLOv11-L-SEG</span>
+        <span>22 FPS <b>↗</b></span>
+      </div>
+    </div>
+  )
+}
+
+{
+  variant === 'school' && (
+    <div class="project-art art-school" aria-hidden="true">
+      <div class="art-topline">
+        <span>EDUCATION DATA / 04</span>
+        <span>OVERVIEW</span>
+      </div>
+      <div class="school-dashboard">
+        <div class="dashboard-side">
+          <span class="dash-logo">P.</span>
+          <i /><i /><i /><i />
+        </div>
+        <div class="dashboard-main">
+          <div class="dash-title">
+            <b>Statistiques</b>
+            <span>Année 2025—26</span>
+          </div>
+          <div class="dash-metrics"><i /><i /><i /></div>
+          <div class="dash-chart">
+            {Array.from({ length: 12 }).map(() => <span />)}
+          </div>
+        </div>
+      </div>
+      <div class="art-bottomline">
+        <span>SPRING BOOT · ANGULAR</span>
+        <span>REPORTS <b>↗</b></span>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,37 @@
+---
+import type { GetStaticPaths } from 'astro'
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+import CaseStudy from '../../../components/pages/CaseStudy.astro'
+import { projects } from '../../../data/projects'
+import { localizeProject } from '../../../data/project-english'
+import { copy } from '../../../data/ui'
+
+export const getStaticPaths = (() =>
+  projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }))) satisfies GetStaticPaths
+
+const locale = 'fr' as const
+const { project } = Astro.props
+const c = localizeProject(project, locale)
+const t = copy[locale]
+
+const basePath = `/projects/${project.slug}/`
+
+const breadcrumbs = [
+  { name: t.nav.home, path: '/' },
+  { name: t.projects.title, path: '/projects/' },
+  { name: c.shortTitle, path: basePath },
+]
+---
+
+<BaseLayout
+  locale={locale}
+  basePath={basePath}
+  title={c.shortTitle}
+  description={c.summary}
+  breadcrumbs={breadcrumbs}
+>
+  <CaseStudy project={project} locale={locale} />
+</BaseLayout>

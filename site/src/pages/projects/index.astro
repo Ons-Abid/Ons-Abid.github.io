@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import ProjectsPage from '../../components/pages/ProjectsPage.astro'
+import { copy } from '../../data/ui'
+
+const locale = 'en' as const
+const t = copy[locale]
+
+const breadcrumbs = [
+  { name: t.nav.home, path: '/' },
+  { name: t.projects.title, path: '/projects/' },
+]
+---
+
+<BaseLayout
+  locale={locale}
+  basePath="/projects/"
+  title={t.projects.title}
+  description={t.projects.description}
+  breadcrumbs={breadcrumbs}
+>
+  <ProjectsPage locale={locale} />
+</BaseLayout>
